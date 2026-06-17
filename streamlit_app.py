@@ -2,7 +2,7 @@ import streamlit as st
 import requests
 import pandas as pd
 
-API_URL = "http://127.0.0.1:8000"
+API_URL = "https://olist-recommendation-system.onrender.com"
 
 SAMPLE_CUSTOMERS = {
     "Health & Beauty buyer (21 purchases)": "4546caea018ad8c692964e3382debd19",
