@@ -59,7 +59,7 @@ if option == "Get Customer Recommendations":
                 st.info(f"Reason: {data['reason']}")
 
                 recs = pd.DataFrame(data['recommendations'])
-                recs.columns = ['Product ID', 'Category', 'Price (R$)']
+                recs.columns = ['Product ID', 'Category', 'Price (R$)', 'Average Rating']
                 recs.index = recs.index + 1
 
                 st.dataframe(recs, use_container_width=True)
@@ -97,7 +97,7 @@ elif option == "Find Similar Products":
                 st.success(f"Method used: **content_based**")
 
                 similar = pd.DataFrame(data['similar_products'])
-                similar.columns = ['Product ID', 'Category', 'Price (R$)']
+                similar.columns = ['Product ID', 'Category', 'Price (R$)', 'Average Rating']
                 similar.index = similar.index + 1
 
                 st.dataframe(similar, use_container_width=True)
@@ -118,7 +118,7 @@ elif option == "View Popular Products":
         if response.status_code == 200:
             data = response.json()
             popular = pd.DataFrame(data['recommendations'])
-            popular.columns = ['Product ID', 'Category', 'Price (R$)']
+            popular.columns = ['Product ID', 'Category', 'Price (R$)', 'Average Rating']
             popular.index = popular.index + 1
 
             st.dataframe(popular, use_container_width=True)

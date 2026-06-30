@@ -45,9 +45,8 @@ print("Models loaded successfully!")
 def recommend_popular(n=5):
     top = product_features['product_id'].value_counts().head(n).index.tolist()
     return product_features[product_features['product_id'].isin(top)][
-        ['product_id', 'product_category_name_english', 'price']
+        ['product_id', 'product_category_name_english', 'price', 'avg_rating']   # ← added avg_rating
     ].to_dict(orient='records')
-
 
 def recommend_als(customer_unique_id, n=5):
     user_idx = user_mapping_rev[customer_unique_id]
@@ -59,10 +58,10 @@ def recommend_als(customer_unique_id, n=5):
     )
     rec_products = [item_mapping[i] for i in rec_indices]
     results = product_features[product_features['product_id'].isin(rec_products)][
-        ['product_id', 'product_category_name_english', 'price']
+        ['product_id', 'product_category_name_english', 'price', 'avg_rating']   # ← added avg_rating
     ]
+    results = results.sort_values('avg_rating', ascending=False)   # ← added re-rank, matches your notebook logic
     return results.to_dict(orient='records')
-
 
 # --- API Endpoints ---
 
@@ -109,8 +108,9 @@ def similar_products(product_id: str, n: int = 5):
 
     scaler = MinMaxScaler()
     price_scaled = scaler.fit_transform(pf[['price']])
+    rating_scaled = scaler.fit_transform(pf[['avg_rating']])
 
-    content_features = np.hstack([cat_encoded, price_scaled])
+    content_features = np.hstack([cat_encoded, price_scaled, rating_scaled])
 
     idx_list = pf[pf['product_id'] == product_id].index.tolist()
     if not idx_list:
@@ -121,13 +121,12 @@ def similar_products(product_id: str, n: int = 5):
     sims = cosine_similarity(target, content_features)[0]
     similar_indices = sims.argsort()[::-1][1:n+1]
 
-    results = pf.iloc[similar_indices][['product_id', 'product_category_name_english', 'price']]
+    results = pf.iloc[similar_indices][['product_id', 'product_category_name_english', 'price', 'avg_rating']]
     return {
         "product_id": product_id,
         "method": "content_based",
         "similar_products": results.to_dict(orient='records')
     }
-
 
 @app.get("/popular")
 def popular(n: int = 5):
